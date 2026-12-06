@@ -8,11 +8,12 @@ use Illuminate\Http\Request;
 
 class CandidateController extends Controller
 {
-    // Список всех кандидатов
-    public function index()
+    public function index(Request $request)
     {
+        $perpage = $request->perpage ?? 2;
+
         return view('candidates', [
-            'candidates' => Candidate::all()
+            'candidates' => Candidate::paginate($perpage)->withQueryString()
         ]);
     }
 
@@ -77,5 +78,5 @@ class CandidateController extends Controller
     {
         Candidate::destroy($id);
         return redirect(to: '/candidate');
-    }
+    }  
 }

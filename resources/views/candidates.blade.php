@@ -26,5 +26,6 @@
         </tr>
     @endforeach
 </table>
+{{ $candidates->links() }}
 </body>
 </html>
