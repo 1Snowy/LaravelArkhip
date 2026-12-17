@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Candidate;
 use App\Models\ElectionCampaign;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
 
 class CandidateController extends Controller
 {
@@ -33,9 +35,13 @@ class CandidateController extends Controller
         ]);
     }
 
-    // Сохранение нового кандидата. Валидация полей формы
     public function store(Request $request)
     {
+        if (! Gate::allows('store-candidate')) {
+            return redirect(to: '/error')->with('message',
+                'У вас нет разрешения на добавление кандидата');
+        }
+
         $validated = $request->validate([
             'full_name' => 'required|max:150',
             'campaign_id' => 'integer',
@@ -46,6 +52,7 @@ class CandidateController extends Controller
 
         return redirect(to: '/candidate');
     }
+
 
     // Форма редактирования кандидата.
     // Передаётся сам кандидат и список всех кампаний
@@ -76,7 +83,12 @@ class CandidateController extends Controller
     // Удаление кандидата
     public function destroy(string $id)
     {
+        if (! Gate::allows('destroy-candidate', Candidate::all()->where('id', $id)->first())) {
+            return redirect(to: '/error')->with('message',
+                'У вас нет разрешения на удаление кандидата номер ' . $id);
+        }
+
         Candidate::destroy($id);
         return redirect(to: '/candidate');
-    }  
+    }
 }
